@@ -454,12 +454,131 @@ namespace cave
 				my_bag = init_bag;
 			}
 
+			iterator& operator++()
+			{
+				if (it_ptr >= my_bag.mPtr + my_bag.next_pos)throw EXCEPTION(ERR_ITERATOR);
 
+				++it_ptr;
+				return (*this);
+			}
+			iterator operator++(int)
+			{
+				iterator temp{ (*this) };
 
+				++(*this);
+
+				return temp;
+			}
+
+			iterator& operator--()
+			{
+				if (it_ptr <= my_bag.mPtr)throw EXCEPTION(ERR_ITERATOR);
+
+				--it_ptr;
+				return (*this);
+			}
+			iterator operator--(int)
+			{
+				iterator temp{ (*this) };
+
+				--(*this);
+
+				return temp;
+			}
+
+			iterator& operator+ (size_t index)
+			{
+				if (it_ptr >= my_bag.mPtr + my_bag.next_pos)throw EXCEPTION(ERR_ITERATOR);
+
+				it_ptr += index;
+
+				return (*this);
+			}
+			iterator& operator+= (size_t index)
+			{
+				if (it_ptr >= my_bag.mPtr + my_bag.next_pos)throw EXCEPTION(ERR_ITERATOR);
+
+				it_ptr += index;
+
+				return (*this);
+			}
+
+			iterator& operator- (size_t index)
+			{
+				if (it_ptr <= my_bag.mPtr)throw EXCEPTION(ERR_ITERATOR);
+
+				it_ptr -= index;
+
+				return (*this);
+			}
+			iterator& operator-= (size_t index)
+			{
+				if (it_ptr <= my_bag.mPtr)throw EXCEPTION(ERR_ITERATOR);
+
+				it_ptr -= index;
+
+				return (*this);
+			}
+
+			pointer operator-> ()
+			{
+				return it_ptr;
+			}
+			reference operator* ()
+			{
+				return *it_ptr;
+			}
+
+			friend bool operator> (const iterator& first, const iterator& second)
+			{
+				return(first.it_ptr > second.it_ptr);
+			}
+			friend bool operator>= (const iterator& first, const iterator& second)
+			{
+				return(first.it_ptr >= second.it_ptr);
+			}
+
+			friend bool operator< (const iterator& first, const iterator& second)
+			{
+				return(first.it_ptr < second.it_ptr);
+			}
+			friend bool operator<= (const iterator& first, const iterator& second)
+			{
+				return(first.it_ptr <= second.it_ptr);
+			}
+
+			friend bool operator== (const iterator& first, const iterator& second)
+			{
+				return(first.it_ptr == second.it_ptr);
+			}
+			friend bool operator!= (const iterator& first, const iterator& second)
+			{
+				return(first.it_ptr != second.it_ptr);
+			}
 		};
 
+		iterator begin()
+		{
+			return iterator(mPtr, (*this));
+		}
+		iterator end()
+		{
+			return iterator(mPtr + next_pos, (*this));
+		}
 
+		void erase(iterator which_element)
+		{
+			for (size_t count = 0; count < next_pos; ++count)
+			{
+				if (mPtr + count == which_element.it_ptr)
+				{
+					erase(count);
+					return;
+				}
+			}
 
+			throw EXCEPTION(ERR_ITERATOR);
+		}
 	};
 
 
