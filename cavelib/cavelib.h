@@ -1,0 +1,467 @@
+﻿#pragma once
+
+#ifdef CAVELIB_EXPORTS
+#define CAVELIB_API __declspec(dllexport)
+#else
+#define CAVELIB_API __declspec(dllimport)
+#endif
+
+#include <combaseapi.h>
+#include <d2d1.h>
+#include <random>
+
+#pragma comment(lib, "d2d1.lib")
+
+constexpr float scr_width{ 1000.0f };
+constexpr float scr_height{ 800.0f };
+
+constexpr float sky{ 50.0f };
+constexpr float ground{ 750.0f };
+
+constexpr D2D1_RECT_F FULL_SCREEN{ 0, 0, scr_width, scr_height };
+constexpr D2D1_RECT_F GAME_SCREEN{ 0, sky, scr_width, ground };
+
+constexpr int ERR_PTR{ 6001 };
+constexpr int ERR_PARAM{ 6002 };
+constexpr int ERR_INDEX{ 6003 };
+constexpr int ERR_ITERATOR{ 6004 };
+constexpr int ERR_UNK{ 6005 };
+
+enum class dirs { stop = 0, left = 1, right = 2, up = 3, down = 4 };
+enum class assets { armor = 0, gun = 1, points = 2, life = 3 };
+enum class evils { small_fighter = 0, fighter = 1, cruiser = 2, boss1 = 3, boss2 = 4 };
+enum class fields { cave1 = 0, cave2 = 1, cave = 2, intro = 3, pause = 4 };
+
+
+namespace cave
+{
+	class CAVELIB_API EXCEPTION
+	{
+	private:
+		int error{ ERR_UNK };
+
+	public:
+		EXCEPTION(int what_happened = ERR_UNK);
+
+		const wchar_t* eGet() const;
+	};
+
+	class CAVELIB_API RANDIT
+	{
+	private:
+		std::mt19937* twister{ nullptr };
+
+	public:
+
+		RANDIT();
+		~RANDIT();
+
+		int operator() (int min, int max);
+		float operator() (float min, float max);
+	};
+
+	template <typename T> class BAG
+	{
+	private:
+		T* mPtr{ nullptr };
+		size_t max_size{ 1 };
+		size_t next_pos{ 0 };
+
+	public:
+		BAG()
+		{
+			mPtr = reinterpret_cast<T*>(CoTaskMemAlloc(max_size * sizeof(T)));
+
+			if (!mPtr)throw EXCEPTION();
+			else memset(mPtr, 0, max_size * sizeof(T));
+		}
+		BAG(int lenght)
+		{
+			if (lenght < 0)throw EXCEPTION ERR_PARAM;
+			else if (lenght != 0)max_size = lenght;
+
+			mPtr = reinterpret_cast<T*>(CoTaskMemAlloc(max_size * sizeof(T)));
+
+			if (!mPtr)throw EXCEPTION();
+			else memset(mPtr, 0, max_size * sizeof(T));
+		}
+		BAG(BAG<T>& other)
+		{
+			if (other.mPtr == nullptr)throw EXCEPTION(ERR_PARAM);
+			else
+			{
+				if (mPtr == other.mPtr)throw EXCEPTION(ERR_PARAM);
+				else
+				{
+					max_size = other.max_size;
+					next_pos = other.next_pos;
+					mPtr = reinterpret_cast<T*>(CoTaskMemAlloc(max_size * sizeof(T)));
+				
+					if (!mPtr)throw EXCEPTION();
+					else if (!other.empty())
+						for (size_t count = 0; count < next_pos; ++count)mPtr[count] = other.mPtr[count];
+				}
+			}
+		}
+		BAG(BAG<T>&& other)
+		{
+			if (!other.mPtr)throw EXCEPTION(ERR_PARAM);
+			else
+			{
+				if (mPtr != other.mPtr)
+				{
+					max_size = other.max_size;
+					next_pos = other.next_pos;
+
+					mPtr = other.mPtr;
+					other.mPtr = nullptr;
+				}
+			}
+		}
+
+		~BAG()
+		{
+			CoTaskMemFree(mPtr);
+		}
+
+		bool empty() const
+		{
+			return (next_pos == 0);
+		}
+		size_t size() const
+		{
+			return next_pos;
+		}
+		size_t capacity() const
+		{
+			return max_size();
+		}
+
+		void clear()
+		{
+			CoTaskMemFree(mPtr);
+
+			max_size = 1;
+			next_pos = 0;
+
+			mPtr = reinterpret_cast<T*>(CoTaskMemAlloc(max_size * sizeof(T)));
+		
+			if (!mPtr)throw EXCEPTION();
+		}
+
+		BAG<T>& operator= (BAG<T>& other)
+		{
+			if (other.mPtr == nullptr)throw EXCEPTION(ERR_PARAM);
+			else
+			{
+				if (mPtr == other.mPtr)throw EXCEPTION(ERR_PARAM);
+				else
+				{
+					CoTaskMemFree(mPtr);
+					max_size = other.max_size;
+					next_pos = other.next_pos;
+					mPtr = reinterpret_cast<T*>(CoTaskMemAlloc(max_size * sizeof(T)));
+
+					if (!mPtr)throw EXCEPTION();
+					else if (!other.empty())
+						for (size_t count = 0; count < next_pos; ++count)mPtr[count] = other.mPtr[count];
+				}
+			}
+
+			return (*this);
+		}
+		BAG<T>&& operator=(BAG<T>&& other)
+		{
+			if (!other.mPtr)throw EXCEPTION(ERR_PARAM);
+			else
+			{
+				if (mPtr != other.mPtr)
+				{
+					CoTaskMemFree(mPtr);
+
+					max_size = other.max_size;
+					next_pos = other.next_pos;
+
+					mPtr = other.mPtr;
+					other.mPtr = nullptr;
+				}
+			}
+		
+			return (*this);
+		}
+
+		T& operator[] (size_t index)
+		{
+			if (!mPtr)throw EXCEPTION(BAD_PTR);
+			else if (index >= next_pos)throw EXCEPTION(ERR_INDEX);
+
+			return mPtr[index];
+		}
+
+		T& front()
+		{
+			if (!mPtr)throw EXCEPTION(ERR_PTR);
+			if (empty())throw EXCEPTION(ERR_INDEX);
+
+			return *mPtr;
+		}
+		T& back()
+		{
+			if (!mPtr)throw EXCEPTION(ERR_PTR);
+			if (empty())throw EXCEPTION(ERR_INDEX);
+
+			return mPtr[next_pos-1];
+		}
+
+		void push_back(T element)
+		{
+			if (!mPtr)throw EXCEPTION(ERR_PTR);
+			else
+			{
+				if (next_pos + 1 <= max_size)
+				{
+					mPtr[next_pos] = element;
+					++next_pos;
+				}
+				else
+				{
+					++max_size;
+
+					T* temp{ reinterpret_cast<T*>(CoTaskMemRealloc(mPtr, max_size * sizeof(T))) };
+					
+					if (!temp)throw EXCEPTION();
+					else
+					{
+						mPtr = temp;
+						temp = nullptr;
+
+						mPtr[next_pos] = element;
+						++next_pos;
+					}
+				}
+			}
+		}
+		void push_back(T* element)
+		{
+			if (!mPtr)throw EXCEPTION(ERR_PTR);
+			else
+			{
+				if (next_pos + 1 <= max_size)
+				{
+					mPtr[next_pos] = *element;
+					++next_pos;
+				}
+				else
+				{
+					++max_size;
+
+					T* temp{ reinterpret_cast<T*>(CoTaskMemRealloc(mPtr, max_size * sizeof(T))) };
+
+					if (!temp)throw EXCEPTION();
+					else
+					{
+						mPtr = temp;
+						temp = nullptr;
+
+						mPtr[next_pos] = *element;
+						++next_pos;
+					}
+				}
+			}
+		}
+
+		void push_front(T element)
+		{
+			if (!mPtr)throw EXCEPTION(ERR_PTR);
+			else
+			{
+				if (next_pos + 1 <= max_size)
+				{
+					for (size_t count = next_pos; count > 0; --count)mPtr[count] = mPtr[count - 1];
+
+					*mPtr = element;
+
+					++next_pos;
+				}
+				else
+				{
+					++max_size;
+
+					T* temp{ reinterpret_cast<T*>(CoTaskMemRealloc(mPtr, max_size * sizeof(T))) };
+
+					if (!temp)throw EXCEPTION();
+					else
+					{
+						mPtr = temp;
+						temp = nullptr;
+
+						for (size_t count = next_pos; count > 0; --count)mPtr[count] = mPtr[count - 1];
+
+						*mPtr = element;
+
+						++next_pos;
+					}
+				}
+			}
+		}
+		void push_front(T* element)
+		{
+			if (!mPtr)throw EXCEPTION(ERR_PTR);
+			else
+			{
+				if (next_pos + 1 <= max_size)
+				{
+					for (size_t count = next_pos; count > 0; --count)mPtr[count] = mPtr[count - 1];
+
+					*mPtr = *element;
+
+					++next_pos;
+				}
+				else
+				{
+					++max_size;
+
+					T* temp{ reinterpret_cast<T*>(CoTaskMemRealloc(mPtr, max_size * sizeof(T))) };
+
+					if (!temp)throw EXCEPTION();
+					else
+					{
+						mPtr = temp;
+						temp = nullptr;
+
+						for (size_t count = next_pos; count > 0; --count)mPtr[count] = mPtr[count - 1];
+
+						*mPtr = *element;
+
+						++next_pos;
+					}
+				}
+			}
+		}
+
+		void insert(T element, size_t index)
+		{
+			if (!mPtr)throw EXCEPTION(ERR_PTR);
+			else
+			{
+				if (index > next_pos)throw EXCEPTION(ERR_INDEX);
+				else
+				{
+					if (next_pos + 1 <= max_size)
+					{
+						for (size_t count = next_pos; count > index; --count)mPtr[count] = mPtr[count - 1];
+
+						mPtr[index] = element;
+
+						++next_pos;
+					}
+					else
+					{
+						++max_size;
+
+						T* temp{ reinterpret_cast<T*>(CoTaskMemRealloc(mPtr, max_size * sizeof(T))) };
+
+						if (!temp)throw EXCEPTION();
+						else
+						{
+							mPtr = temp;
+							temp = nullptr;
+
+							for (size_t count = next_pos; count > index; --count)mPtr[count] = mPtr[count - 1];
+
+							mPtr[index] = element;
+
+							++next_pos;
+						}
+					}
+				}
+			}
+		}
+		void insert(T* element, size_t index)
+		{
+			if (!mPtr)throw EXCEPTION(ERR_PTR);
+			else
+			{
+				if (index > next_pos)throw EXCEPTION(ERR_INDEX);
+				else
+				{
+					if (next_pos + 1 <= max_size)
+					{
+						for (size_t count = next_pos; count > index; --count)mPtr[count] = mPtr[count - 1];
+
+						mPtr[index] = *element;
+
+						++next_pos;
+					}
+					else
+					{
+						++max_size;
+
+						T* temp{ reinterpret_cast<T*>(CoTaskMemRealloc(mPtr, max_size * sizeof(T))) };
+
+						if (!temp)throw EXCEPTION();
+						else
+						{
+							mPtr = temp;
+							temp = nullptr;
+
+							for (size_t count = next_pos; count > index; --count)mPtr[count] = mPtr[count - 1];
+
+							mPtr[index] = *element;
+
+							++next_pos;
+						}
+					}
+				}
+			}
+		}
+
+		void erase(size_t index)
+		{
+			if (!mPtr)throw EXCEPTION(ERR_PTR);
+			else
+			{
+				if (index >= next_pos)throw EXCEPTION(ERR_INDEX);
+
+				if (size() == 1)clear();
+				else
+				{
+					for (size_t count = index; count < next_pos - 1; ++count)mPtr[count] = mPtr[count + 1];
+					--next_pos;
+				}
+			}
+		}
+
+		class iterator
+		{
+		private:
+			T* it_ptr = nullptr;
+			BAG<T> my_bag;
+
+		public:
+			friend class BAG<T>;
+
+			using iterator_category = std::contiguous_iterator_tag;
+			using difference_type = ptrdiff_t;
+			using value_type = T;
+			using pointer = T*;
+			using reference = T&;
+
+			iterator(T* init_pointer, BAG<T>& init_bag)
+			{
+				it_ptr = init_ptr;
+
+				my_bag = init_bag;
+			}
+
+
+
+		};
+
+
+
+	};
+
+
+
+}

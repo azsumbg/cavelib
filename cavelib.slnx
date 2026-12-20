@@ -1,0 +1,7 @@
+<Solution>
+  <Configurations>
+    <Platform Name="x64" />
+    <Platform Name="x86" />
+  </Configurations>
+  <Project Path="cavelib/cavelib.vcxproj" Id="7072f3d8-fce0-468b-aa54-21a556d7992a" />
+</Solution>
