@@ -62,3 +62,43 @@ float cave::RANDIT::operator() (float min, float max)
 }
 
 ////////////////////////////////////////////////
+
+// ASSET CLASS *********************************
+
+cave::ASSET::ASSET(assets _type, float _sx, float _sy)
+{
+	type = _type;
+	
+	rect.left = _sx;
+	rect.right = rect.left + 32.0f;
+
+	rect.top = _sy;
+	rect.bottom = rect.top + 32.0f;
+}
+
+float cave::ASSET::get_opacity()
+{
+	--delay;
+	if (delay <= 0)
+	{
+		delay = max_delay;
+		opacity -= 0.1f;
+	}
+	
+	return opacity;
+}
+bool cave::ASSET::is_active() const
+{
+	return active;
+}
+void cave::ASSET::set_inactive()
+{
+	active = false;
+}
+
+cave::ASSET* cave::ASSET::create(assets type, float sx, float sy)
+{
+	return new ASSET(type, sx, sy);
+}
+
+////////////////////////////////////////////////

@@ -581,6 +581,25 @@ namespace cave
 		}
 	};
 
+	class CAVELIB_API ASSET
+	{
+	private:
+		float opacity{ 1.0f };
+		int delay = 30;
+		int max_delay = delay;
+		bool active{ true };
 
+		ASSET(assets _type, float _sx, float _sy);
+
+	public:
+		assets type{ assets::points };
+		D2D1_RECT_F rect{};
+
+		float get_opacity();
+		bool is_active() const;
+		void set_inactive();
+
+		static ASSET* create(assets type, float sx, float sy);
+	};
 
 }
