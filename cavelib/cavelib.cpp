@@ -284,3 +284,147 @@ void cave::PROTON::set_move_angle()
 }
 
 ///////////////////////////////////////////////
+
+// SHOT CLASS *********************************
+
+cave::SHOT::SHOT(float _sx, float _sy, float _ex, float _ey, int _init_damage) :PROTON(_sx, _sy, 15.0f, 15.0f)
+{
+	damage = _init_damage;
+
+	set_path(_ex, _ey);
+}
+
+void cave::SHOT::Release()
+{
+	delete this;
+}
+
+bool cave::SHOT::move(float gear)
+{
+	float my_speed = speed + gear / 5.0f;
+
+	start.x = my_speed * path_vector_delta_x;
+	start.y = my_speed * path_vector_delta_y;
+
+	set_edges();
+	
+	if (end.x <= 0 || start.x >= scr_width || end.y <= sky || start.y >= ground)return false;
+
+	return true;
+}
+
+cave::SHOT* cave::SHOT::create(float sx, float sy, float ex, float ey, int init_damage)
+{
+	return new SHOT(sx, sy, ex, ey, init_damage);
+}
+
+///////////////////////////////////////////////
+
+// FIELD CLASS ********************************
+
+cave::FIELD::FIELD(fields _what_type, float _sx, float _sy) :PROTON(_sx, _sy)
+{
+	type = _what_type;
+
+	switch (type)
+	{
+	case fields::cave1:
+		new_dims(1000.0f, 700.0f);
+		max_frames = 17;
+		frame_delay = 4;
+		break;
+
+	case fields::cave2:
+		new_dims(1000.0f, 700.0f);
+		max_frames = 110;
+		frame_delay = 1;
+		break;
+
+	case fields::cave3:
+		new_dims(1000.0f, 700.0f);
+		max_frames = 28;
+		frame_delay = 3;
+		break;
+
+	case fields::intro:
+		new_dims(1000.0f, 800.0f);
+		max_frames = 39;
+		frame_delay = 2;
+		break;
+
+	case fields::pause:
+		new_dims(1000.0f, 800.0f);
+		max_frames = 80;
+		frame_delay = 1;
+		break;
+
+	case fields::silver_stalactyte:
+		new_dims(41.0f, 200.0f);
+		break;
+
+	case fields::gold_stalactyte:
+		new_dims(51.0f, 250.0f);
+		break;
+
+	case fields::silver_stalagmyte:
+		new_dims(41.0f, 200.0f);
+		break;
+
+	case fields::gold_stalagmyte:
+		new_dims(51.0f, 250.0f);
+		break;
+	}
+
+	max_frame_delay = frame_delay;
+}
+	
+int cave::FIELD::get_frame()
+{
+	--frame_delay;
+
+	if (frame_delay <= 0)
+	{
+		frame_delay = max_frame_delay;
+
+		++frame;
+
+		if (frame > max_frames)frame = 0;
+	}
+	
+	return frame;
+}
+
+void cave::FIELD::Release()
+{
+	delete this;
+}
+
+bool cave::FIELD::move(float gear, dirs to_where)
+{
+	float my_speed = nature_speed + gear / 10.0f;
+	
+	switch (to_where)
+	{
+	case dirs::left:
+		start.x -= my_speed;
+		set_edges();
+		if (end.x <= -scr_width)return false;
+		break;
+
+	case dirs::right:
+		start.x += my_speed;
+		set_edges();
+		if (start.x >= 2.0f * scr_width)return false;
+		break;
+	}
+
+	return true;
+}
+
+cave::FIELD* cave::FIELD::create(fields what_type, float sx, float sy)
+{
+	return new FIELD(what_type, sx, sy);
+}
+
+///////////////////////////////////////////////
+

@@ -27,10 +27,13 @@ constexpr int ERR_INDEX{ 6003 };
 constexpr int ERR_ITERATOR{ 6004 };
 constexpr int ERR_UNK{ 6005 };
 
+constexpr float nature_speed{ 1.0f };
+
 enum class dirs { stop = 0, left = 1, right = 2, up = 3, down = 4 };
 enum class assets { armor = 0, gun = 1, points = 2, life = 3 };
 enum class evils { small_fighter = 0, fighter = 1, cruiser = 2, boss1 = 3, boss2 = 4 };
-enum class fields { cave1 = 0, cave2 = 1, cave = 2, silver_stalactyte = 3, gold_stalactyte = 4, intro = 5, pause = 6 };
+enum class fields { cave1 = 0, cave2 = 1, cave3 = 2, silver_stalactyte = 3, gold_stalactyte = 4, 
+	silver_stalagmyte = 5, gold_stalagmyte = 6, intro = 7, pause = 8 };
 
 
 namespace cave
@@ -648,6 +651,42 @@ namespace cave
 		void set_move_angle();
 	};
 
+	class CAVELIB_API SHOT :public PROTON
+	{
+	private:
+		float speed{ 8.0f };
 
+		SHOT(float _sx, float _sy, float _ex, float _ey, int _init_damage);
 
+	public:
+		int damage{ 0 };
+
+		void Release();
+
+		bool move(float gear);
+
+		static SHOT* create(float sx, float sy, float ex, float ey, int init_damage);
+	};
+
+	class CAVELIB_API FIELD :public PROTON
+	{
+	private:
+		int frame{ 0 };
+		int max_frames{ 0 };
+		int frame_delay{ 0 };
+		int max_frame_delay{ 0 };
+		
+		FIELD(fields _what_type, float _sx, float _sy);
+
+	public:
+		fields type{ fields::cave1 };
+
+		int get_frame();
+		
+		void Release();
+
+		bool move(float gear, dirs to_where);
+
+		static FIELD* create(float sx, float sy);
+	};
 }
