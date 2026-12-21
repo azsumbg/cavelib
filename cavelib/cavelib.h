@@ -687,6 +687,34 @@ namespace cave
 
 		bool move(float gear, dirs to_where);
 
-		static FIELD* create(float sx, float sy);
+		static FIELD* create(fields what_type, float sx, float sy);
+	};
+
+	class CAVELIB_API HERO :public PROTON
+	{
+	private:
+		float speed{ 1.5f };
+
+		int frame{ 0 };
+		int max_frames{ 60 };
+		int frame_delay{ 1 };
+		int max_frame_delay{ 1 };
+
+		HERO(float _sx, float _sy);
+
+	public:
+		int lifes{ 150 };
+		int damage{ 5 };
+		int armor{ 0 };
+
+		bool moving{ false };
+
+		int get_frame();
+
+		void move(float gear);
+
+		void Release();
+
+		static HERO* create(float sx, float sy);
 	};
 }

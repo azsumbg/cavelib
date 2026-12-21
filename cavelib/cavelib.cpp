@@ -428,3 +428,74 @@ cave::FIELD* cave::FIELD::create(fields what_type, float sx, float sy)
 
 ///////////////////////////////////////////////
 
+// HERO CLASS *********************************
+
+cave::HERO::HERO(float _sx, float _sy) :PROTON(_sx, _sy, 90.0f, 81.0f) {};
+	
+int cave::HERO::get_frame()
+{
+	--frame_delay;
+
+	if (frame_delay <= 0)
+	{
+		frame_delay = max_frame_delay;
+
+		++frame;
+
+		if (frame > max_frames)frame = 0;
+	}
+
+	return frame;
+	
+}
+
+void cave::HERO::move(float gear)
+{
+	if (!moving)return;
+
+	float my_speed = speed + gear / 10.0f;
+	
+	start.x = my_speed * path_vector_delta_x;
+	start.y = my_speed * path_vector_delta_y;
+
+	set_edges();
+
+	if (start.x <= 0)
+	{
+		start.x = 0;
+		set_edges();
+		moving = false;
+	}
+	if (end.x >= scr_width)
+	{
+		end.x = scr_width;
+		start.x = end.x - _width;
+		set_edges();
+		moving = false;
+	}
+	if (start.y <= sky)
+	{
+		start.y = sky;
+		set_edges();
+		moving = false;
+	}
+	if (end.y >= ground)
+	{
+		end.y = ground;
+		start.y = end.y - _height;
+		set_edges();
+		moving = false;
+	}
+}
+
+void cave::HERO::Release()
+{
+	delete this;
+}
+
+cave::HERO* cave::HERO::create(float sx, float sy)
+{
+	return new HERO(sx, sy);
+}
+
+///////////////////////////////////////////////
