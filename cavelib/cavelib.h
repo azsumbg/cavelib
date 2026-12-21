@@ -30,7 +30,7 @@ constexpr int ERR_UNK{ 6005 };
 enum class dirs { stop = 0, left = 1, right = 2, up = 3, down = 4 };
 enum class assets { armor = 0, gun = 1, points = 2, life = 3 };
 enum class evils { small_fighter = 0, fighter = 1, cruiser = 2, boss1 = 3, boss2 = 4 };
-enum class fields { cave1 = 0, cave2 = 1, cave = 2, intro = 3, pause = 4 };
+enum class fields { cave1 = 0, cave2 = 1, cave = 2, silver_stalactyte = 3, gold_stalactyte = 4, intro = 5, pause = 6 };
 
 
 namespace cave
@@ -77,7 +77,7 @@ namespace cave
 		}
 		BAG(int lenght)
 		{
-			if (lenght < 0)throw EXCEPTION ERR_PARAM;
+			if (lenght < 0)throw EXCEPTION(ERR_PARAM);
 			else if (lenght != 0)max_size = lenght;
 
 			mPtr = reinterpret_cast<T*>(CoTaskMemAlloc(max_size * sizeof(T)));
@@ -134,7 +134,7 @@ namespace cave
 		}
 		size_t capacity() const
 		{
-			return max_size();
+			return max_size;
 		}
 
 		void clear()
@@ -192,7 +192,7 @@ namespace cave
 
 		T& operator[] (size_t index)
 		{
-			if (!mPtr)throw EXCEPTION(BAD_PTR);
+			if (!mPtr)throw EXCEPTION(ERR_PTR);
 			else if (index >= next_pos)throw EXCEPTION(ERR_INDEX);
 
 			return mPtr[index];
@@ -449,7 +449,7 @@ namespace cave
 
 			iterator(T* init_pointer, BAG<T>& init_bag)
 			{
-				it_ptr = init_ptr;
+				it_ptr = init_pointer;
 
 				my_bag = init_bag;
 			}
@@ -601,5 +601,53 @@ namespace cave
 
 		static ASSET* create(assets type, float sx, float sy);
 	};
+
+	class CAVELIB_API PROTON
+	{
+	protected:
+		float _width{ 1.0f };
+		float _height{ 1.0f };
+
+		float move_sx{ 0 };
+		float move_sy{ 0 };
+		float move_ex{ 0 };
+		float move_ey{ 0 };
+
+		float path_vector_delta_x{ 0 };
+		float path_vector_delta_y{ 0 };
+
+		float move_angle{ 0 };
+
+	public:
+		D2D1_POINT_2F start{};
+		D2D1_POINT_2F center{};
+		D2D1_POINT_2F end{};
+		D2D1_RECT_F rect{};
+		
+		float x_rad{};
+		float y_rad{};
+
+		PROTON();
+		PROTON(float first_x, float first_y);
+		PROTON(float first_x, float first_y, float width, float height);
+		PROTON(D2D1_POINT_2F init_point, float width, float height);
+
+		virtual ~PROTON() {};
+
+		void set_edges();
+		void new_dims(float new_x, float new_y);
+
+		void set_width(float new_width);
+		void set_height(float new_height);
+
+		float get_width() const;
+		float get_height() const;
+		float get_move_angle() const;
+
+		void set_path(float target_x, float target_y);
+		void set_move_angle();
+	};
+
+
 
 }
