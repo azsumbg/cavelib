@@ -446,7 +446,6 @@ int cave::HERO::get_frame()
 	}
 
 	return frame;
-	
 }
 
 void cave::HERO::move(float gear)
@@ -496,6 +495,131 @@ void cave::HERO::Release()
 cave::HERO* cave::HERO::create(float sx, float sy)
 {
 	return new HERO(sx, sy);
+}
+
+///////////////////////////////////////////////
+
+// EVIL CLASS *********************************
+
+cave::EVIL::EVIL(evils _what_type, float _sx, float _sy) :PROTON(_sx, _sy)
+{
+	type = _what_type;
+
+	switch (type)
+	{
+	case evils::small_fighter:
+		new_dims(80.0f, 42.0f);
+		max_frames = 9;
+		frame_delay = 8;
+		damage = 5;
+		attack_delay = 80;
+		lifes = 80;
+		armor = 0;
+		speed = 1.0f;
+		break;
+
+	case evils::fighter:
+		new_dims(100.0f, 84.0f);
+		max_frames = 5;
+		frame_delay = 13;
+		damage = 8;
+		attack_delay = 90;
+		lifes = 90;
+		armor = 0;
+		speed = 0.8f;
+		break;
+
+	case evils::cruiser:
+		new_dims(100.0f, 100.0f);
+		max_frames = 3;
+		frame_delay = 25;
+		damage = 10;
+		attack_delay = 100;
+		lifes = 100;
+		armor = 1;
+		speed = 0.5f;
+		break;
+
+	case evils::boss1:
+		new_dims(152.0f, 100.0f);
+		max_frames = 5;
+		frame_delay = 13;
+		damage = 15;
+		attack_delay = 120;
+		lifes = 500;
+		armor = 3;
+		speed = 0.4f;
+		break;
+
+	case evils::boss2:
+		new_dims(108.0f, 150.0f);
+		max_frames = 1;
+		frame_delay = 30;
+		damage = 15;
+		attack_delay = 120;
+		lifes = 500;
+		armor = 3;
+		speed = 0.4f;
+		break;
+	}
+
+	max_frame_delay = frame_delay;
+	max_attack_delay = attack_delay;
+
+	float temp_target_x{ scr_width };
+	float temp_target_y{ ground };
+
+	if (center.x > scr_width / 2.0f)temp_target_x = 0;
+	if (center.y > scr_height / 2.0f)temp_target_y = sky;
+	set_path(temp_target_x, temp_target_y);
+}
+
+void cave::EVIL::move(float gear)
+{
+	float my_speed{ speed + gear / 10.0f };
+
+	start.x = my_speed * path_vector_delta_x;
+	start.y = my_speed * path_vector_delta_y;
+	set_edges();
+	set_move_angle();
+}
+
+int cave::EVIL::get_frame()
+{
+	--frame_delay;
+
+	if (frame_delay <= 0)
+	{
+		frame_delay = max_frame_delay;
+
+		++frame;
+
+		if (frame > max_frames)frame = 0;
+	}
+
+	return frame;
+}
+int cave::EVIL::attack()
+{
+	--attack_delay;
+
+	if (attack_delay <= 0)
+	{
+		attack_delay = max_attack_delay;
+		return damage;
+	}
+	
+	return 0;
+}
+
+void cave::EVIL::Release()
+{
+	delete this;
+}
+
+cave::EVIL* cave::EVIL::create(evils what_type, float sx, float sy)
+{
+	return new EVIL(what_type, sx, sy);
 }
 
 ///////////////////////////////////////////////

@@ -34,7 +34,7 @@ enum class assets { armor = 0, gun = 1, points = 2, life = 3 };
 enum class evils { small_fighter = 0, fighter = 1, cruiser = 2, boss1 = 3, boss2 = 4 };
 enum class fields { cave1 = 0, cave2 = 1, cave3 = 2, silver_stalactyte = 3, gold_stalactyte = 4, 
 	silver_stalagmyte = 5, gold_stalagmyte = 6, intro = 7, pause = 8 };
-
+enum class actions { stop = 0, move = 1, patrol = 2, attack = 3 };
 
 namespace cave
 {
@@ -716,5 +716,38 @@ namespace cave
 		void Release();
 
 		static HERO* create(float sx, float sy);
+	};
+
+	class CAVELIB_API EVIL :public PROTON
+	{
+	private:
+		float speed{ 0.5f };
+
+		int frame{ 0 };
+		int max_frames{ 0 };
+		int frame_delay{ 0 };
+		int max_frame_delay{ 0 };
+
+		int attack_delay{};
+		int max_attack_delay{};
+
+		EVIL(evils _what_type, float _sx, float _sy);
+
+	public:
+		evils type{ evils::small_fighter };
+		actions action{ actions::patrol };
+
+		int damage{ 0 };
+		int armor{ 0 };
+		int lifes{ 0 };
+
+		void move(float gear);
+
+		int get_frame();
+		int attack();
+
+		void Release();
+	
+		static EVIL* create(evils what_type, float sx, float sy);
 	};
 }
