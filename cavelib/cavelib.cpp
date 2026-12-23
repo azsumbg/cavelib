@@ -578,6 +578,31 @@ void cave::EVIL::move(float gear)
 {
 	float my_speed{ speed + gear / 10.0f };
 
+	dirs temp_x_dir{ dirs::stop };
+	
+	if (move_sx > move_ex)temp_x_dir = dirs::left;
+	else if (move_sx < move_ex)temp_x_dir = dirs::right;
+	else temp_x_dir = dirs::stop;
+
+	if (temp_x_dir == dirs::left)
+	{
+		if (move_sy < move_ey)dir = dirs::down_left;
+		else if (move_sy > move_ey)dir = dirs::up_left;
+		else dir = dirs::left;
+	}
+	else if (temp_x_dir == dirs::right)
+	{
+		if (move_sy < move_ey)dir = dirs::down_right;
+		else if (move_sy > move_ey)dir = dirs::up_right;
+		else dir = dirs::right;
+	}
+	else if (temp_x_dir == dirs::stop)
+	{
+		if (move_sy < move_ey)dir = dirs::down;
+		else if (move_sy > move_ey)dir = dirs::up;
+		else dir = dirs::stop;
+	}
+
 	start.x = my_speed * path_vector_delta_x;
 	start.y = my_speed * path_vector_delta_y;
 	set_edges();
@@ -610,6 +635,15 @@ int cave::EVIL::attack()
 	}
 	
 	return 0;
+}
+
+float cave::EVIL::get_move_ex() const
+{
+	return move_ex;
+}
+float cave::EVIL::get_move_ey() const
+{
+	return move_ey;
 }
 
 void cave::EVIL::Release()
@@ -667,5 +701,155 @@ void cave::Sort(BAG<D2D1_RECT_F>& bag, D2D1_POINT_2F ref)
 				}
 			}
 		}
+	}
+}
+
+void cave::AINextMove(EVIL*& evil, BAG<D2D1_RECT_F>& assets, BAG<D2D1_RECT_F>& obstacles, D2D1_POINT_2F hero_center)
+{
+	if (evil->action == actions::attack)
+	{
+		if (Distance(evil->center, hero_center) <= 150.0f)return;
+		else
+		{
+			float temp_x = scr_width;
+			float temp_y = ground;
+
+			if (evil->center.x > scr_width / 2.0f)temp_x = 0;
+			if (evil->center.y > scr_height / 2.0f)temp_y = sky;
+
+			evil->set_path(temp_x, temp_y);
+			evil->set_move_angle();
+			evil->action = actions::patrol;
+			return;
+		}
+	}
+	else if (evil->action == actions::move)
+	{
+		if (Distance(evil->center, hero_center) <= 150.0f)
+		{
+			evil->action = actions::attack;
+			return;
+		}
+		else if (!obstacles.empty())
+		{
+			Sort(obstacles, evil->center);
+
+			D2D1_POINT_2F nearest_obstacle{ D2D1_POINT_2F(obstacles.front().left
+				+ (obstacles.front().right - obstacles.front().left) / 2.0f, obstacles.front().top
+				+ (obstacles.front().bottom - obstacles.front().top) / 2.0f) };
+
+			if (Distance(evil->center, nearest_obstacle) <= 150.0f)
+			{
+				float temp_x = evil->get_move_ex();
+				
+				if (evil->center.y <= obstacles.front().bottom + 100.0f) evil->set_path(evil->center.x, ground);
+				else if (evil->center.y >= obstacles.front().top - 100.0f) evil->set_path(evil->center.x, sky);
+				else evil->set_path(temp_x, evil->center.y);
+				
+				evil->set_move_angle();
+				evil->action = actions::move;
+				return;
+			}
+		}
+		else if (!assets.empty())
+		{
+			Sort(assets, evil->center);
+
+			D2D1_POINT_2F nearest_asset{ D2D1_POINT_2F(assets.front().left
+				+ (assets.front().right - assets.front().left) / 2.0f, assets.front().top
+				+ (assets.front().bottom - assets.front().top) / 2.0f) };
+
+			if (Distance(evil->center, nearest_asset) <= 150.0f)
+			{
+				evil->set_path(nearest_asset.x, nearest_asset.y);
+				evil->set_move_angle();
+
+				evil->action = actions::move;
+			}
+		}
+		else if (evil->dir == dirs::stop)
+		{
+			float temp_x = scr_width;
+			float temp_y = ground;
+
+			if (evil->center.x > scr_width / 2.0f)temp_x = 0;
+			if (evil->center.y > scr_height / 2.0f)temp_y = sky;
+
+			evil->set_path(temp_x, temp_y);
+			evil->set_move_angle();
+			evil->action = actions::patrol;
+			return;
+		}
+	}
+	else if (evil->action == actions::patrol)
+	{
+		if (Distance(evil->center, hero_center) <= 150.0f)
+		{
+			evil->action = actions::attack;
+			return;
+		}
+		else if (!obstacles.empty())
+		{
+			Sort(obstacles, evil->center);
+
+			D2D1_POINT_2F nearest_obstacle{ D2D1_POINT_2F(obstacles.front().left
+				+ (obstacles.front().right - obstacles.front().left) / 2.0f, obstacles.front().top
+				+ (obstacles.front().bottom - obstacles.front().top) / 2.0f) };
+
+			if (Distance(evil->center, nearest_obstacle) <= 150.0f)
+			{
+				float temp_x = evil->get_move_ex();
+
+				if (evil->center.y <= obstacles.front().bottom + 100.0f) evil->set_path(evil->center.x, ground);
+				else if (evil->center.y >= obstacles.front().top - 100.0f) evil->set_path(evil->center.x, sky);
+				else evil->set_path(temp_x, evil->center.y);
+
+				evil->set_move_angle();
+				evil->action = actions::move;
+				return;
+			}
+		}
+		else if (!assets.empty())
+		{
+			Sort(assets, evil->center);
+
+			D2D1_POINT_2F nearest_asset{ D2D1_POINT_2F(assets.front().left
+				+ (assets.front().right - assets.front().left) / 2.0f, assets.front().top
+				+ (assets.front().bottom - assets.front().top) / 2.0f) };
+
+			if (Distance(evil->center, nearest_asset) <= 150.0f)
+			{
+				evil->set_path(nearest_asset.x, nearest_asset.y);
+				evil->set_move_angle();
+
+				evil->action = actions::move;
+			}
+		}
+		else if (evil->dir == dirs::stop)
+		{
+			float temp_x = scr_width;
+			float temp_y = ground;
+
+			if (evil->center.x > scr_width / 2.0f)temp_x = 0;
+			if (evil->center.y > scr_height / 2.0f)temp_y = sky;
+
+			evil->set_path(temp_x, temp_y);
+			evil->set_move_angle();
+			evil->action = actions::patrol;
+			return;
+		}
+	}
+	else if (evil->action == actions::stop)
+	{
+		float temp_x = scr_width;
+		float temp_y = ground;
+
+		if (evil->center.x > scr_width / 2.0f)temp_x = 0;
+		if (evil->center.y > scr_height / 2.0f)temp_y = sky;
+
+		evil->set_path(temp_x, temp_y);
+		evil->set_move_angle();
+		evil->action = actions::patrol;
+		return;
 	}
 }

@@ -29,7 +29,7 @@ constexpr int ERR_UNK{ 6005 };
 
 constexpr float nature_speed{ 1.0f };
 
-enum class dirs { stop = 0, left = 1, right = 2, up = 3, down = 4 };
+enum class dirs { stop = 0, left = 1, right = 2, up = 3, down = 4, up_left = 5, up_right = 6, down_left = 7, down_right = 8 };
 enum class assets { armor = 0, gun = 1, points = 2, life = 3 };
 enum class evils { small_fighter = 0, fighter = 1, cruiser = 2, boss1 = 3, boss2 = 4 };
 enum class fields { cave1 = 0, cave2 = 1, cave3 = 2, silver_stalactyte = 3, gold_stalactyte = 4, 
@@ -736,6 +736,7 @@ namespace cave
 	public:
 		evils type{ evils::small_fighter };
 		actions action{ actions::patrol };
+		dirs dir = dirs::stop;
 
 		int damage{ 0 };
 		int armor{ 0 };
@@ -745,6 +746,9 @@ namespace cave
 
 		int get_frame();
 		int attack();
+
+		float get_move_ex() const;
+		float get_move_ey() const;
 
 		void Release();
 	
@@ -759,4 +763,5 @@ namespace cave
 
 	void CAVELIB_API Sort(BAG<D2D1_RECT_F>& bag, D2D1_POINT_2F ref);
 
+	void CAVELIB_API AINextMove(EVIL*& evil, BAG<D2D1_RECT_F>& assets, BAG<D2D1_RECT_F>& obstacles, D2D1_POINT_2F hero_center);
 }
