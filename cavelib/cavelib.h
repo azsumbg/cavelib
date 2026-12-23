@@ -750,4 +750,13 @@ namespace cave
 	
 		static EVIL* create(evils what_type, float sx, float sy);
 	};
+
+// FUNCTIONS **********************************
+
+	bool CAVELIB_API Intersect(D2D1_RECT_F first, D2D1_RECT_F second);
+
+	float CAVELIB_API Distance(D2D1_POINT_2F first, D2D1_POINT_2F second);
+
+	void CAVELIB_API Sort(BAG<D2D1_RECT_F>& bag, D2D1_POINT_2F ref);
+
 }
