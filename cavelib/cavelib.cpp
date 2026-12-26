@@ -303,8 +303,8 @@ bool cave::SHOT::move(float gear)
 {
 	float my_speed = speed + gear / 5.0f;
 
-	start.x = my_speed * path_vector_delta_x;
-	start.y = my_speed * path_vector_delta_y;
+	start.x += my_speed * path_vector_delta_x;
+	start.y += my_speed * path_vector_delta_y;
 
 	set_edges();
 	
@@ -454,8 +454,8 @@ void cave::HERO::move(float gear)
 
 	float my_speed = speed + gear / 10.0f;
 	
-	start.x = my_speed * path_vector_delta_x;
-	start.y = my_speed * path_vector_delta_y;
+	start.x += my_speed * path_vector_delta_x;
+	start.y += my_speed * path_vector_delta_y;
 
 	set_edges();
 
@@ -485,6 +485,11 @@ void cave::HERO::move(float gear)
 		set_edges();
 		moving = false;
 	}
+}
+
+float cave::HERO::get_move_ex() const
+{
+	return move_ex;
 }
 
 void cave::HERO::Release()
@@ -603,8 +608,8 @@ void cave::EVIL::move(float gear)
 		else dir = dirs::stop;
 	}
 
-	start.x = my_speed * path_vector_delta_x;
-	start.y = my_speed * path_vector_delta_y;
+	start.x += my_speed * path_vector_delta_x;
+	start.y += my_speed * path_vector_delta_y;
 	set_edges();
 	set_move_angle();
 }

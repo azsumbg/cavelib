@@ -713,6 +713,8 @@ namespace cave
 
 		void move(float gear);
 
+		float get_move_ex() const;
+
 		void Release();
 
 		static HERO* create(float sx, float sy);
